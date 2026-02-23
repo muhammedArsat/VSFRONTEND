@@ -27,7 +27,7 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="/" element={<Dashboard />} />
         <Route path="resources" element={<Resources />} />
         <Route path="my-bookings" element={<MyBookings />} />
         <Route path="my-waitlist" element={<MyWaitList />} />
