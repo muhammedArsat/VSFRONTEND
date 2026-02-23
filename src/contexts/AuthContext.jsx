@@ -8,7 +8,7 @@ const DUMMY_USER = {
   id: 1,
   name: "Vertex Admin",
   email: "admin@vertex.com",
-  role: "SYSTEM_ADMIN",
+  role: "DEPARTMENT_ADMIN",
   departmentId: 1,
 };
 
