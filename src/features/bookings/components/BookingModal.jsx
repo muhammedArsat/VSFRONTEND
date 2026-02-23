@@ -73,6 +73,7 @@ const [endUtc, setEndUtc] = useState("");
         60000,
       resourceId: resource.id,
     });
+    setShowWaitlist(true);
 
     // pass values safely
     setPendingSlot({
@@ -80,7 +81,6 @@ const [endUtc, setEndUtc] = useState("");
       endUtc,
     });
 
-    setShowWaitlist(true);
     return;
   }
 
@@ -193,6 +193,17 @@ const [endUtc, setEndUtc] = useState("");
   </div>
 )}
 
+{showWaitlist && <div className="mt-6">
+    <h3 className="font-semibold mb-2">
+      
+          </h3>
+ <WaitlistJoinModal
+    resource={resource}
+    startUtc={startUtc}
+    endUtc={endUtc}
+    onClose={() => setShowWaitlist(false)}
+  />
+          </div> }        
         {/* EXISTING BOOKINGS */}
         <div className="mt-6">
           <h3 className="font-semibold mb-2">
@@ -230,14 +241,7 @@ const [endUtc, setEndUtc] = useState("");
         </div>
 
       </div>
-      {showWaitlist && (
-  <WaitlistJoinModal
-    resource={resource}
-    startUtc={startUtc}
-    endUtc={endUtc}
-    onClose={() => setShowWaitlist(false)}
-  />
-)}
+
     </div>
   );
 }

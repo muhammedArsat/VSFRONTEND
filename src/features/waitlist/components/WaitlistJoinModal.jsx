@@ -26,9 +26,9 @@ export default function WaitlistJoinModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
+    <div className=" flex items-center justify-center">
 
-      <div className="bg-white p-6 rounded-2xl w-[400px]">
+      <div className="bg-white py-2 rounded-2xl w-100">
 
         <h2 className="text-lg font-bold mb-3">
           Slot Unavailable
@@ -38,7 +38,7 @@ export default function WaitlistJoinModal({
           Join waitlist for this slot?
         </p>
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-start gap-2">
           <button
             onClick={onClose}
             className="border px-3 py-1 rounded"
