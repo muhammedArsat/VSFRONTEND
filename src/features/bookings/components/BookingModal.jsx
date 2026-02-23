@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import useBookings from "../hooks/useBookings";
 import { hasConflict } from "../utils/conflict";
-
+import WaitlistJoinModal from "../../waitlist/components/WaitlistJoinModal";
+import useBestSlots from "../../bestSlots/hooks/useBestSlots";
+import BestSlotCard from "../../bestSlots/components/BestSlotCard";
 export default function BookingModal({
   resource,
   onClose,
@@ -14,9 +16,18 @@ export default function BookingModal({
     loading,
   } = useBookings();
 
+
+  const {
+  slots,
+  fetchBestSlots,
+  clearSlots,
+} = useBestSlots();
+
   const [startLocal, setStartLocal] = useState("");
   const [endLocal, setEndLocal] = useState("");
-
+  const [startUtc, setStartUtc] = useState("");
+const [endUtc, setEndUtc] = useState("");
+  const [showWaitlist, setShowWaitlist] = useState(false)
   // =========================
   // Load existing bookings
   // =========================
@@ -42,35 +53,53 @@ export default function BookingModal({
     new Date(v).toISOString();
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const startUtc = toUtc(startLocal);
-    const endUtc = toUtc(endLocal);
+  if (!startLocal || !endLocal) {
+    toast.error("Select start and end time");
+    return;
+  }
 
-    // FRONTEND CONFLICT CHECK
-    if (
-      hasConflict(startUtc, endUtc, bookings)
-    ) {
-      toast.error("Time slot already booked");
-      return;
-    }
+  const startUtc = toUtc(startLocal);
+  const endUtc = toUtc(endLocal);
 
-    try {
-      await createBooking({
-        resourceId: resource.id,
-        startUtc,
-        endUtc,
-      });
+  // FRONTEND CONFLICT CHECK
+  if (hasConflict(startUtc, endUtc, bookings)) {
 
-      toast.success("Booking created");
-      onClose();
-    } catch (err) {
-      toast.error(
-        err?.response?.data?.message ||
-          "Booking failed"
-      );
-    }
-  };
+    await fetchBestSlots({
+      date: startLocal.split("T")[0],
+      durationMinutes:
+        (new Date(endLocal) - new Date(startLocal)) /
+        60000,
+      resourceId: resource.id,
+    });
+
+    // pass values safely
+    setPendingSlot({
+      startUtc,
+      endUtc,
+    });
+
+    setShowWaitlist(true);
+    return;
+  }
+
+  try {
+    await createBooking({
+      resourceId: resource.id,
+      startUtc,
+      endUtc,
+    });
+
+    toast.success("Booking created");
+    onClose();
+  } catch (err) {
+    toast.error(
+      err?.response?.data?.message ||
+      "Booking failed"
+    );
+  }
+};
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
@@ -129,6 +158,40 @@ export default function BookingModal({
             </button>
           </div>
         </form>
+        {/* BEST SLOT SUGGESTIONS */}
+{slots.length > 0 && (
+  <div className="mt-6">
+    <h3 className="font-semibold mb-2">
+      Best Available Slots
+    </h3>
+
+    <div className="space-y-2">
+      {slots.map((slot, i) => (
+        <BestSlotCard
+          key={i}
+          slot={slot}
+          onSelect={(s) => {
+            // fill selected slot
+            setStartLocal(
+              new Date(s.startUtc)
+                .toISOString()
+                .slice(0, 16)
+            );
+
+            setEndLocal(
+              new Date(s.endUtc)
+                .toISOString()
+                .slice(0, 16)
+            );
+
+            clearSlots();
+            setShowWaitlist(false);
+          }}
+        />
+      ))}
+    </div>
+  </div>
+)}
 
         {/* EXISTING BOOKINGS */}
         <div className="mt-6">
@@ -167,6 +230,14 @@ export default function BookingModal({
         </div>
 
       </div>
+      {showWaitlist && (
+  <WaitlistJoinModal
+    resource={resource}
+    startUtc={startUtc}
+    endUtc={endUtc}
+    onClose={() => setShowWaitlist(false)}
+  />
+)}
     </div>
   );
 }

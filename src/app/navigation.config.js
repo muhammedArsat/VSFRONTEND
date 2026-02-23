@@ -16,4 +16,14 @@ export const navigationConfig = [
     path: "/my-bookings",
     roles: ["SYSTEM_ADMIN", "DEPARTMENT_ADMIN", "EMPLOYEE"],
   },
+  {
+    label: "My Waitlist",
+    path: "/my-waitlist",
+    roles: ["EMPLOYEE", "DEPARTMENT_ADMIN", "SYSTEM_ADMIN"],
+  },
+  {
+    label: "Desk Assignment",
+    path: "/desk-assignments",
+    roles: ["SYSTEM_ADMIN"],
+  },
 ];
